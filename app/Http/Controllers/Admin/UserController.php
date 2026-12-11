@@ -38,7 +38,7 @@ class UserController extends Controller
     public function update(Request $request, User $user): RedirectResponse
     {
         $validated = $request->validate([
-            'role' => ['required', 'in:student,admin,super_admin'],
+            'role' => ['required', 'in:student,teacher,admin,super_admin'],
             'status' => ['required', 'in:active,suspended'],
             'current_jlpt' => ['required', 'in:N5,N4,N3,N2,N1'],
         ]);

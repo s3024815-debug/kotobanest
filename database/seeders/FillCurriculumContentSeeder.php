@@ -10,12 +10,11 @@ use Illuminate\Database\Seeder;
 
 /**
  * Fills the Course > Section > Module > Lesson curriculum tree with the real
- * N5/N4 vocabulary, kanji and grammar content from N5N4CurriculumSeeder,
- * and marks everything else (Reading/Listening on all levels, and
- * Vocabulary/Kanji/Grammar on N3/N2/N1) as "Coming Soon" instead of leaving
- * the generic scaffold placeholder text.
+ * Safely fills starter curriculum slots with N5-N1 vocabulary, kanji, grammar
+ * and a sample reading. Existing teacher/admin-edited lesson content is preserved.
+ * Reading and Listening are never downgraded to "Coming Soon".
  *
- * Run AFTER CourseCurriculumSeeder and N5N4CurriculumSeeder.
+ * Run AFTER CourseCurriculumSeeder, N5N4CurriculumSeeder, and N3N2N1CurriculumSeeder.
  */
 class FillCurriculumContentSeeder extends Seeder
 {
@@ -27,11 +26,19 @@ class FillCurriculumContentSeeder extends Seeder
     {
         $this->fillVocabulary('N5');
         $this->fillVocabulary('N4');
+        $this->fillVocabulary('N3');
+        $this->fillVocabulary('N2');
+        $this->fillVocabulary('N1');
         $this->fillKanji('N5');
         $this->fillKanji('N4');
+        $this->fillKanji('N3');
+        $this->fillKanji('N2');
+        $this->fillKanji('N1');
         $this->fillGrammar('N5');
         $this->fillGrammar('N4');
-        $this->markComingSoon();
+        $this->fillGrammar('N3');
+        $this->fillGrammar('N2');
+        $this->fillGrammar('N1');
         $this->fillSampleReading();
         $this->scaleTimeAndXp();
     }
@@ -72,10 +79,12 @@ class FillCurriculumContentSeeder extends Seeder
                 }
                 $theme = collect($items)->countBy('category')->sortDesc()->keys()->first();
                 $content = collect($items)->map(fn ($v) => "・{$v->word}（{$v->furigana}） — {$v->meaning_en}\n  {$v->example}")->implode("\n\n");
-                $lesson->update([
-                    'title' => "{$moduleTitle} Lesson ".($i + 1).": {$theme}",
-                    'content' => $content,
-                ]);
+                if ($this->canSeedLesson($lesson)) {
+                    $lesson->update([
+                        'title' => "{$moduleTitle} Lesson ".($i + 1).": {$theme}",
+                        'content' => $content,
+                    ]);
+                }
             }
         }
     }
@@ -95,17 +104,26 @@ class FillCurriculumContentSeeder extends Seeder
                     continue;
                 }
                 $content = collect($items)->map(fn ($k) => "・{$k->character} — {$k->meaning}\n  On'yomi: ".($k->onyomi ?: '—')."　Kun'yomi: ".($k->kunyomi ?: '—')."　Strokes: {$k->stroke_count}\n  {$k->examples}")->implode("\n\n");
-                $lesson->update([
-                    'title' => "{$moduleTitle} Lesson ".($i + 1),
-                    'content' => $content,
-                ]);
+                if ($this->canSeedLesson($lesson)) {
+                    $lesson->update([
+                        'title' => "{$moduleTitle} Lesson ".($i + 1),
+                        'content' => $content,
+                    ]);
+                }
             }
         }
     }
 
     private function fillGrammar(string $level): void
     {
-        $grammarLessons = $level === 'N5' ? N5N4CurriculumSeeder::n5GrammarLessons() : N5N4CurriculumSeeder::n4GrammarLessons();
+        $grammarLessons = match ($level) {
+            'N5' => N5N4CurriculumSeeder::n5GrammarLessons(),
+            'N4' => N5N4CurriculumSeeder::n4GrammarLessons(),
+            'N3' => N3N2N1CurriculumSeeder::n3GrammarLessons(),
+            'N2' => N3N2N1CurriculumSeeder::n2GrammarLessons(),
+            'N1' => N3N2N1CurriculumSeeder::n1GrammarLessons(),
+            default => [],
+        };
 
         $slots = [];
         foreach ($this->grammarModules as $moduleTitle) {
@@ -117,14 +135,18 @@ class FillCurriculumContentSeeder extends Seeder
 
         for ($i = 0; $i < 8 && $i < count($slots); $i++) {
             [$title, , , $content] = $grammarLessons[$i];
-            $slots[$i]->update(['title' => $title, 'content' => $content]);
+            if ($this->canSeedLesson($slots[$i])) {
+                $slots[$i]->update(['title' => $title, 'content' => $content]);
+            }
         }
 
         if (isset($slots[8])) {
             $recap = "Great work getting through the {$level} grammar path! Here's everything you've covered so far:\n\n"
                 .collect($grammarLessons)->take(8)->map(fn ($l, $i) => ($i + 1).". {$l[0]}")->implode("\n")
                 ."\n\nGo back to any lesson above to review, or head to the Vocabulary and Kanji sections to keep building your foundation.";
-            $slots[8]->update(['title' => 'Review & Practice Lesson 3: Grammar Recap', 'content' => $recap]);
+            if ($this->canSeedLesson($slots[8])) {
+                $slots[8]->update(['title' => 'Review & Practice Lesson 3: Grammar Recap', 'content' => $recap]);
+            }
         }
     }
 
@@ -140,10 +162,12 @@ class FillCurriculumContentSeeder extends Seeder
             ."週末[しゅうまつ]は友達[ともだち]と映画[えいが]を見[み]ます。日本[にほん]の食[た]べ物[もの]が大好[だいす]きです。\n\n"
             ."どうぞよろしくお願[ねが]いします。";
 
-        $lesson->update([
-            'title' => 'Short Texts Lesson 1: Self Introduction',
-            'content' => $content,
-        ]);
+        if ($this->canSeedLesson($lesson)) {
+            $lesson->update([
+                'title' => 'Short Texts Lesson 1: Self Introduction',
+                'content' => $content,
+            ]);
+        }
     }
 
     private function scaleTimeAndXp(): void
@@ -161,22 +185,20 @@ class FillCurriculumContentSeeder extends Seeder
         }
     }
 
-    private function markComingSoon(): void
+
+
+    private function canSeedLesson(Lesson $lesson): bool
     {
-        Lesson::whereHas('module.section.course', function ($q) {
-            $q->whereNotIn('level', ['N5', 'N4']);
-        })->orWhereHas('module.section', function ($q) {
-            $q->whereIn('name', ['Reading', 'Listening']);
-        })->get()->each(function (Lesson $lesson) {
-            if (str_contains($lesson->title, '(Coming Soon)')) {
-                return;
-            }
-            $level = $lesson->module?->section?->course?->level ?? $lesson->level;
-            $section = $lesson->module?->section?->name ?? $lesson->category;
-            $lesson->update([
-                'title' => "{$lesson->title} (Coming Soon)",
-                'content' => "This ".strtolower($section)." lesson for {$level} is still being written and will be added soon. In the meantime, check out the {$level} Vocabulary, Kanji, and Grammar lessons if they're ready, or explore other levels.",
-            ]);
-        });
+        $content = trim((string) $lesson->content);
+        $title = (string) $lesson->title;
+
+        if ($content === '') {
+            return true;
+        }
+
+        return str_contains($content, 'This is the starter content for')
+            || str_contains($content, 'Replace it from the admin panel')
+            || str_contains($content, 'still being written')
+            || str_contains($title, '(Coming Soon)');
     }
 }

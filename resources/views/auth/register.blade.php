@@ -1,52 +1,9 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
-        @csrf
-
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
-        </div>
-
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+<x-guest-layout><div><p class="text-xs font-black uppercase tracking-[.2em] text-indigo-600">Create your account</p><h1 class="mt-2 text-3xl font-black">Start your Japanese journey</h1><p class="mt-2 text-sm text-slate-500">Choose learner or teacher. We will personalize the next step after email verification.</p></div>
+<form method="POST" action="{{ route('register') }}" class="mt-6 grid gap-4">@csrf
+<div><label class="text-sm font-bold">I want to join as</label><div class="mt-2 grid grid-cols-2 gap-2"><label class="rounded-xl border p-3 text-sm font-bold"><input type="radio" name="account_type" value="student" checked> Student</label><label class="rounded-xl border p-3 text-sm font-bold"><input type="radio" name="account_type" value="teacher"> Teacher</label></div></div>
+<div><label class="text-sm font-bold">Full name</label><input name="name" value="{{ old('name') }}" required class="mt-1 w-full rounded-xl border-slate-200"><x-input-error :messages="$errors->get('name')" class="mt-1"/></div>
+<div><label class="text-sm font-bold">Email</label><input type="email" name="email" value="{{ old('email') }}" required class="mt-1 w-full rounded-xl border-slate-200"><x-input-error :messages="$errors->get('email')" class="mt-1"/></div>
+<div class="grid gap-4 sm:grid-cols-2"><div><label class="text-sm font-bold">Country</label><input name="country" value="{{ old('country') }}" class="mt-1 w-full rounded-xl border-slate-200" placeholder="Japan"></div><div><label class="text-sm font-bold">Native language</label><input name="native_language" value="{{ old('native_language') }}" class="mt-1 w-full rounded-xl border-slate-200" placeholder="Bangla"></div></div>
+<div><label class="text-sm font-bold">Learning goal</label><input name="learning_goal" value="{{ old('learning_goal') }}" class="mt-1 w-full rounded-xl border-slate-200" placeholder="JLPT, conversation, study, work..."></div>
+<div class="grid gap-4 sm:grid-cols-2"><div><label class="text-sm font-bold">Password</label><input type="password" name="password" required class="mt-1 w-full rounded-xl border-slate-200"><x-input-error :messages="$errors->get('password')" class="mt-1"/></div><div><label class="text-sm font-bold">Confirm</label><input type="password" name="password_confirmation" required class="mt-1 w-full rounded-xl border-slate-200"></div></div>
+<button class="rounded-xl bg-slate-950 py-3.5 font-black text-white hover:bg-indigo-600">Create account →</button><p class="text-center text-sm text-slate-500">Already registered? <a href="{{ route('login') }}" class="font-bold text-indigo-600">Log in</a></p></form></x-guest-layout>

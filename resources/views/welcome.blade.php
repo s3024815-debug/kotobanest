@@ -151,7 +151,7 @@
                     <div class="kb-course-body">
                         <h3>Not sure where to start?</h3>
                         <p>Take our 3-minute placement test and get a course recommendation.</p>
-                        <div class="kb-course-meta">12 Questions</div>
+                        <div class="kb-course-meta">20 Random Questions</div>
                     </div>
                 </a>
             </div>
@@ -162,7 +162,7 @@
                 <div><b>{{ $stats['lessons'] }}</b><span>Real Lessons</span></div>
                 <div><b>{{ $stats['vocabulary'] }}</b><span>Vocabulary Words</span></div>
                 <div><b>{{ $stats['kanji'] }}</b><span>Kanji Covered</span></div>
-                <div><b>{{ $stats['courses'] }}</b><span>Full Courses (N5 & N4)</span></div>
+                <div><b>{{ $stats['courses'] }}</b><span>Full Courses (N5–N1)</span></div>
             </div>
         </div>
 
@@ -185,21 +185,21 @@
         <section class="kb-section" id="pricing">
             <div class="kb-title">
                 <p class="kb-badge">Simple Pricing</p>
-                <h2>Start free. Upgrade when you're ready.</h2>
+                <h2>Choose the Japanese course that matches your level.</h2>
             </div>
 
             <div class="kb-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
                 <div class="kb-card" style="cursor:default;">
                     <span>🎓</span>
                     <h3>Free</h3>
-                    <p>Full access to N5 & N4 lessons, vocabulary, kanji, quizzes, dictionary, and the placement test.</p>
+                    <p>Create an account, use the dictionary and placement test, preview the learning experience, and choose the course that fits your level.</p>
                     <p style="font-weight:800;color:var(--dark);font-size:1.4rem;margin-top:.5rem;">৳0</p>
                 </div>
                 <a class="kb-card" href="{{ route('premium') }}" style="border:2px solid var(--violet);">
                     <span>✨</span>
-                    <h3>Premium <small style="font-weight:600;color:var(--muted);">(Coming Soon)</small></h3>
-                    <p>Full N3–N1 path, downloadable notes, and priority new content as it's released.</p>
-                    <p style="font-weight:800;color:var(--dark);font-size:1.4rem;margin-top:.5rem;">Price TBA</p>
+                    <h3>N5–N1 Premium Courses</h3>
+                    <p>Complete course access with vocabulary, kanji, grammar, reading, listening, lesson exams, progress tracking and a final certificate.</p>
+                    <p style="font-weight:800;color:var(--dark);font-size:1.4rem;margin-top:.5rem;">From ¥4,900</p>
                 </a>
             </div>
         </section>

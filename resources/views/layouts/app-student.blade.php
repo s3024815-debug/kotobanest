@@ -36,15 +36,12 @@
 
                 <div class="my-3 border-t border-slate-100"></div>
 
-                <span class="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-300">
-                    <span class="w-5 text-center">📈</span> Progress <span class="ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-400">SOON</span>
-                </span>
-                <span class="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-300">
-                    <span class="w-5 text-center">🏆</span> Achievements <span class="ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-400">SOON</span>
-                </span>
-                <span class="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-300">
-                    <span class="w-5 text-center">👥</span> Community <span class="ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-400">SOON</span>
-                </span>
+                <x-admin-nav-link :active="request()->routeIs('progress.*')" :href="route('progress.index')" icon="📈">Progress</x-admin-nav-link>
+                <x-admin-nav-link :active="request()->routeIs('certificates.*')" :href="route('certificates.index')" icon="🏆">Certificates</x-admin-nav-link>
+                <x-admin-nav-link :active="request()->routeIs('teachers.*')" :href="route('teachers.index')" icon="👩‍🏫">Tutors</x-admin-nav-link>
+                <x-admin-nav-link :active="request()->routeIs('friends.*')" :href="route('friends.index')" icon="🤝">Friends</x-admin-nav-link>
+                <x-admin-nav-link :active="request()->routeIs('community.*')" :href="route('community.index')" icon="👥">Community</x-admin-nav-link>
+                <x-admin-nav-link :active="request()->routeIs('messages.*')" :href="route('messages.index')" icon="💬">Messages</x-admin-nav-link>
 
                 <div class="my-3 border-t border-slate-100"></div>
 
@@ -56,7 +53,7 @@
             <a href="{{ route('premium') }}" class="mb-3 block rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 p-5 text-white">
                 <span class="text-xl">✨</span>
                 <p class="mt-2 font-black leading-tight">Upgrade to Premium</p>
-                <p class="mt-1 text-xs text-indigo-100">Unlock N3–N1 and more, coming soon.</p>
+                <p class="mt-1 text-xs text-indigo-100">Explore N5–N1 courses, exams, tutors and certificates.</p>
                 <span class="mt-3 block rounded-xl bg-white py-2 text-center text-sm font-bold text-indigo-700">See Details →</span>
             </a>
             <form method="POST" action="{{ route('logout') }}">
@@ -88,6 +85,9 @@
         <main class="flex-1 p-4 sm:p-6">
             @if (session('success'))
                 <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-700">{{ session('success') }}</div>
+            @endif
+            @if (session('error'))
+                <div class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-3 text-sm font-semibold text-rose-700">{{ session('error') }}</div>
             @endif
             @yield('content')
         </main>

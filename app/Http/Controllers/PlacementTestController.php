@@ -3,95 +3,74 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
-use Illuminate\Http\Request;
+use App\Models\PlacementAttempt;
+use App\Models\PlacementQuestion;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PlacementTestController extends Controller
 {
-    /**
-     * Each question: id, level (weight follows level), prompt, options, answer index.
-     */
-    public static function questions(): array
-    {
-        return [
-            ['id' => 1, 'level' => 'N5', 'weight' => 1, 'prompt' => 'これは＿＿＿です。（This is a book.）', 'options' => ['本', '山', '水', '川'], 'answer' => 0],
-            ['id' => 2, 'level' => 'N5', 'weight' => 1, 'prompt' => '私＿＿＿学生です。', 'options' => ['を', 'に', 'は', 'で'], 'answer' => 2],
-            ['id' => 3, 'level' => 'N5', 'weight' => 1, 'prompt' => 'What does 大きい mean?', 'options' => ['Small', 'Big', 'New', 'Old'], 'answer' => 1],
-            ['id' => 4, 'level' => 'N5', 'weight' => 1, 'prompt' => '水を＿＿＿。（I drink water.）', 'options' => ['食べます', '見ます', '飲みます', '読みます'], 'answer' => 2],
-            ['id' => 5, 'level' => 'N4', 'weight' => 2, 'prompt' => 'Potential form of 話す (to speak) is:', 'options' => ['話せる', '話した', '話して', '話そう'], 'answer' => 0],
-            ['id' => 6, 'level' => 'N4', 'weight' => 2, 'prompt' => '食べている means:', 'options' => ['Will eat', 'Ate', 'Is eating', 'Wants to eat'], 'answer' => 2],
-            ['id' => 7, 'level' => 'N4', 'weight' => 2, 'prompt' => 'What does 経験 mean?', 'options' => ['Experience', 'Environment', 'Economy', 'Explanation'], 'answer' => 0],
-            ['id' => 8, 'level' => 'N4', 'weight' => 2, 'prompt' => '安ければ、買います means:', 'options' => ['I bought it because it was cheap', 'If it is cheap, I will buy it', 'It is not cheap, so I will not buy it', 'I want to buy something cheap'], 'answer' => 1],
-            ['id' => 9, 'level' => 'N3', 'weight' => 3, 'prompt' => '食べたばかりです means:', 'options' => ['I am about to eat', 'I want to eat', 'I just ate', 'I never eat'], 'answer' => 2],
-            ['id' => 10, 'level' => 'N3', 'weight' => 3, 'prompt' => '＿＿＿のに, meaning "even though", is used to show:', 'options' => ['A reason', 'A contrast/unexpected result', 'A condition', 'A request'], 'answer' => 1],
-            ['id' => 11, 'level' => 'N3', 'weight' => 3, 'prompt' => '行くことにしました means:', 'options' => ['It was decided that (someone) goes', 'I decided to go', 'I am going now', 'I used to go'], 'answer' => 1],
-            ['id' => 12, 'level' => 'N3', 'weight' => 3, 'prompt' => '＿＿＿させていただきます is a very polite way to say:', 'options' => ['Please let me do (this)', 'Please do (this) for me', 'I will never do (this)', 'You must do (this)'], 'answer' => 0],
-        ];
-    }
-
     public function index(): View
     {
-        return view('placement-test.index', ['questions' => self::questions()]);
+        $levels=['N5','N4','N3','N2','N1'];
+        $lastIds = auth()->check()
+            ? (PlacementAttempt::where('user_id', auth()->id())->latest()->value('question_ids') ?? [])
+            : (session('last_placement_question_ids', []) ?? []);
+        $lastIds = is_array($lastIds) ? $lastIds : [];
+
+        $questions=collect();
+        foreach($levels as $level){
+            $query = PlacementQuestion::where('level',$level)->where('is_active',true);
+            $fresh = (clone $query)->whereNotIn('id',$lastIds)->inRandomOrder()->limit(4)->get();
+            if ($fresh->count() < 4) {
+                $fresh = $query->inRandomOrder()->limit(4)->get();
+            }
+            $questions=$questions->merge($fresh);
+        }
+        if($questions->count()<10){
+            $questions=PlacementQuestion::where('is_active',true)->inRandomOrder()->limit(20)->get();
+        }
+        abort_if($questions->isEmpty(),404,'Placement question bank is empty. Run php artisan kotobanest:upgrade.');
+        session(['placement_question_ids'=>$questions->pluck('id')->all(), 'last_placement_question_ids'=>$questions->pluck('id')->all()]);
+        return view('placement-test.index',compact('questions'));
     }
 
     public function submit(Request $request): RedirectResponse
     {
-        $questions = self::questions();
-        $score = 0;
-        $maxScore = 0;
-
-        foreach ($questions as $q) {
-            $maxScore += $q['weight'];
-            $given = $request->input('q'.$q['id']);
-            if ($given !== null && (int) $given === $q['answer']) {
-                $score += $q['weight'];
-            }
+        $ids=session('placement_question_ids',[]);
+        $questions=PlacementQuestion::whereIn('id',$ids)->get();
+        abort_if($questions->isEmpty(),422,'Test session expired. Please start again.');
+        $answers=[];$score=0;$max=0;$byLevel=[];
+        foreach($questions as $q){
+            $given=strtoupper((string)$request->input('q'.$q->id));$answers[$q->id]=$given;$max+=$q->weight;
+            $byLevel[$q->level]??=['score'=>0,'max'=>0];$byLevel[$q->level]['max']+=$q->weight;
+            if($given===strtoupper($q->correct_choice)){$score+=$q->weight;$byLevel[$q->level]['score']+=$q->weight;}
         }
-
-        $percent = $maxScore > 0 ? round(($score / $maxScore) * 100) : 0;
-
-        if ($score <= 6) {
-            $level = 'N5';
-        } elseif ($score <= 14) {
-            $level = 'N4';
-        } else {
-            $level = 'N3';
+        $percentage=$max?(int)round($score/$max*100):0;
+        $estimated='N5';
+        $thresholds=['N5'=>65,'N4'=>60,'N3'=>58,'N2'=>55,'N1'=>52];
+        foreach(['N5','N4','N3','N2','N1'] as $level){
+            $part=$byLevel[$level]??null;if(!$part||!$part['max'])break;
+            $pct=(int)round($part['score']/$part['max']*100);
+            if($pct >= $thresholds[$level]) $estimated=$level; else break;
         }
-
-        if (auth()->check()) {
-            auth()->user()->update([
-                'placement_test_completed_at' => now(),
-                'placement_test_result' => $level,
-                'current_jlpt' => $level,
-            ]);
-        }
-
-        return redirect()->route('placement-test.result', ['level' => $level, 'score' => $score, 'max' => $maxScore, 'percent' => $percent]);
+        $attempt=PlacementAttempt::create(['user_id'=>auth()->id(),'score'=>$score,'max_score'=>$max,'percentage'=>$percentage,'estimated_level'=>$estimated,'question_ids'=>$ids,'answers'=>$answers]);
+        if(auth()->check()) auth()->user()->update(['placement_test_completed_at'=>now(),'placement_test_result'=>$estimated,'current_jlpt'=>$estimated]);
+        return redirect()->route('placement-test.result',['attempt'=>$attempt->id]);
     }
 
     public function result(Request $request): View
     {
-        $level = in_array($request->query('level'), ['N5', 'N4', 'N3']) ? $request->query('level') : 'N5';
-        $recommendedLevel = $level === 'N3' ? 'N4' : $level;
-        $course = Course::where('level', $recommendedLevel)->first();
-
-        return view('placement-test.result', [
-            'estimatedLevel' => $level,
-            'recommendedLevel' => $recommendedLevel,
-            'course' => $course,
-            'score' => (int) $request->query('score', 0),
-            'max' => (int) $request->query('max', 24),
-            'percent' => (int) $request->query('percent', 0),
-        ]);
+        $attempt=PlacementAttempt::findOrFail((int)$request->query('attempt'));
+        if($attempt->user_id && auth()->check()) abort_unless($attempt->user_id===auth()->id(),403);
+        $course=Course::where('level',$attempt->estimated_level)->where('is_published',true)->first();
+        return view('placement-test.result',['estimatedLevel'=>$attempt->estimated_level,'recommendedLevel'=>$attempt->estimated_level,'course'=>$course,'score'=>$attempt->score,'max'=>$attempt->max_score,'percent'=>$attempt->percentage]);
     }
 
     public function skip(): RedirectResponse
     {
-        if (auth()->check()) {
-            auth()->user()->update(['placement_test_completed_at' => now()]);
-        }
-
-        return redirect()->route('dashboard');
+        if(auth()->check())auth()->user()->update(['placement_test_completed_at'=>now()]);
+        return redirect()->route(auth()->check()?'dashboard':'courses.index');
     }
 }

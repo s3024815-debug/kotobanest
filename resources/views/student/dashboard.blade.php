@@ -1,144 +1,17 @@
 @extends('layouts.app-student')
-@section('title', 'Dashboard')
-@section('heading', 'Dashboard')
-
+@section('title','Dashboard') @section('heading','Dashboard')
 @section('content')
+<div class="grid grid-cols-1 gap-6 xl:grid-cols-3"><div class="space-y-6 xl:col-span-2">
+<section class="rounded-[2rem] bg-gradient-to-br from-indigo-600 via-violet-600 to-pink-500 p-7 text-white shadow-xl"><div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end"><div><p class="text-sm font-bold text-indigo-100">Welcome back</p><h1 class="mt-1 text-3xl font-black">{{ $user->name }}</h1><p class="mt-2 text-indigo-100">{{ $user->learning_goal ?: 'Keep building real Japanese, one lesson at a time.' }}</p></div><div class="grid grid-cols-3 gap-2 text-center"><div class="rounded-2xl bg-white/10 p-3"><b class="text-xl">{{ $user->current_jlpt }}</b><span class="block text-[10px] text-indigo-100">Level</span></div><div class="rounded-2xl bg-white/10 p-3"><b class="text-xl">{{ number_format($progress->xp) }}</b><span class="block text-[10px] text-indigo-100">XP</span></div><div class="rounded-2xl bg-white/10 p-3"><b class="text-xl">{{ $averageExam }}%</b><span class="block text-[10px] text-indigo-100">Exam avg</span></div></div></div></section>
 
-<div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-    <div class="lg:col-span-2 space-y-6">
+<section class="rounded-2xl bg-white p-6 shadow-sm"><div class="flex items-center justify-between"><h2 class="text-xl font-black">Continue Learning</h2><a href="{{ route('progress.index') }}" class="text-sm font-bold text-indigo-600">Full Progress →</a></div>@if($activeCourse && $nextLesson)<div class="mt-5 flex flex-col gap-4 rounded-2xl bg-slate-50 p-5 sm:flex-row sm:items-center"><div class="grid h-16 w-16 place-items-center rounded-2xl bg-slate-950 text-xl font-black text-white">{{ $activeCourse['course']->level }}</div><div class="flex-1"><p class="text-xs font-bold text-indigo-600">{{ $activeCourse['course']->title }}</p><h3 class="font-black">{{ $nextLesson->title }}</h3><div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-200"><div class="h-full bg-indigo-600" style="width:{{ $activeCourse['percent'] }}%"></div></div><p class="mt-1 text-xs text-slate-400">{{ $activeCourse['completed'] }}/{{ $activeCourse['total'] }} lessons · avg exam {{ $activeCourse['average_exam'] }}%</p></div><a href="{{ route('lessons.show',$nextLesson) }}" class="rounded-xl bg-indigo-600 px-5 py-3 text-center font-black text-white">Continue →</a></div>@elseif($activeCourse)<div class="mt-5 rounded-xl bg-emerald-50 p-4 text-emerald-700"><b>All lessons complete.</b> Take the final exam to earn your certificate.<a href="{{ route('final-exam.show',$activeCourse['course']) }}" class="ml-2 font-black underline">Final Exam →</a></div>@else<div class="mt-5 rounded-xl bg-slate-50 p-4">No active course yet. <a href="{{ route('courses.index') }}" class="font-black text-indigo-600">Choose a course →</a></div>@endif</section>
 
-        <div class="rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-pink-500 p-8 text-white">
-            <p class="text-2xl font-black">👋 Welcome back, {{ $user->name }}!</p>
-            <p class="mt-1 text-indigo-100">Let's keep learning Japanese today.</p>
+<section class="rounded-2xl bg-white p-6 shadow-sm"><div class="flex items-center justify-between"><h2 class="text-xl font-black">Learning Tools</h2></div><div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4"><a href="{{ route('vocabulary.index') }}" class="rounded-2xl bg-emerald-50 p-4"><span class="text-2xl">語</span><b class="mt-2 block text-emerald-900">Vocabulary</b><span class="text-xs text-emerald-700">Active course only</span></a><a href="{{ route('kanji.index') }}" class="rounded-2xl bg-amber-50 p-4"><span class="text-2xl">漢</span><b class="mt-2 block text-amber-900">Kanji</b><span class="text-xs text-amber-700">Active course only</span></a><a href="{{ route('teachers.index') }}" class="rounded-2xl bg-fuchsia-50 p-4"><span class="text-2xl">👩‍🏫</span><b class="mt-2 block text-fuchsia-900">Tutors</b><span class="text-xs text-fuchsia-700">Learn with teachers</span></a><a href="{{ route('community.index') }}" class="rounded-2xl bg-blue-50 p-4"><span class="text-2xl">👥</span><b class="mt-2 block text-blue-900">Community</b><span class="text-xs text-blue-700">Practice together</span></a></div></section>
 
-            <div class="mt-6 grid grid-cols-3 gap-4">
-                <div class="rounded-2xl bg-white/15 p-4">
-                    <p class="text-xs font-semibold text-indigo-100">Current Level</p>
-                    <p class="text-xl font-black">{{ $user->current_jlpt }}</p>
-                </div>
-                <div class="rounded-2xl bg-white/15 p-4">
-                    <p class="text-xs font-semibold text-indigo-100">Lessons Completed</p>
-                    <p class="text-xl font-black">{{ $progress->lessons_completed }}</p>
-                </div>
-                <div class="rounded-2xl bg-white/15 p-4">
-                    <p class="text-xs font-semibold text-indigo-100">Total XP</p>
-                    <p class="text-xl font-black">{{ number_format($progress->xp) }}</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="rounded-2xl bg-white p-6 shadow-sm">
-            <div class="mb-4 flex items-center justify-between">
-                <h2 class="text-lg font-black">Continue Learning</h2>
-                <a href="{{ route('courses.index') }}" class="text-xs font-bold text-indigo-600">View All →</a>
-            </div>
-
-            @if ($activeCourse && $nextLesson)
-                <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-                    <span class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-pink-500 text-2xl font-black text-white">
-                        {{ $activeCourse['course']->level }}
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">IN PROGRESS</span>
-                        <p class="mt-1 truncate font-bold">{{ $nextLesson->title }}</p>
-                        <p class="text-sm text-slate-400">{{ $nextLesson->category }}</p>
-                        <div class="mt-2 h-2 w-full max-w-xs overflow-hidden rounded-full bg-slate-100">
-                            <div class="h-full bg-indigo-600" style="width:{{ $activeCourse['percent'] }}%"></div>
-                        </div>
-                    </div>
-                    <a href="{{ route('lessons.show', $nextLesson) }}" class="shrink-0 rounded-xl bg-indigo-600 px-5 py-2.5 text-center text-sm font-bold text-white hover:bg-indigo-700">Continue</a>
-                </div>
-            @elseif ($activeCourse)
-                <div class="rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
-                    🎉 You've completed every lesson in your {{ $activeCourse['course']->level }} course!
-                    <a href="{{ route('courses.index') }}" class="underline">Pick another course →</a>
-                </div>
-            @else
-                <div class="rounded-xl bg-slate-50 p-4 text-sm">
-                    You haven't started a course yet.
-                    <a href="{{ route('placement-test.index') }}" class="font-bold text-indigo-600">Take the placement test</a>
-                    or <a href="{{ route('courses.index') }}" class="font-bold text-indigo-600">browse courses</a>.
-                </div>
-            @endif
-        </div>
-
-        <div class="rounded-2xl bg-white p-6 shadow-sm">
-            <h2 class="mb-4 text-lg font-black">Quick Practice</h2>
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <a href="{{ route('vocabulary.index') }}" class="rounded-xl bg-emerald-50 p-4 text-center hover:bg-emerald-100">
-                    <div class="text-2xl">語</div>
-                    <p class="mt-1 text-sm font-bold text-emerald-800">Vocabulary</p>
-                </a>
-                <a href="{{ route('kanji.index') }}" class="rounded-xl bg-amber-50 p-4 text-center hover:bg-amber-100">
-                    <div class="text-2xl">漢</div>
-                    <p class="mt-1 text-sm font-bold text-amber-800">Kanji Writing</p>
-                </a>
-                <a href="{{ route('quiz') }}" class="rounded-xl bg-rose-50 p-4 text-center hover:bg-rose-100">
-                    <div class="text-2xl">📝</div>
-                    <p class="mt-1 text-sm font-bold text-rose-800">Quiz</p>
-                </a>
-                <a href="{{ route('dictionary.index') }}" class="rounded-xl bg-blue-50 p-4 text-center hover:bg-blue-100">
-                    <div class="text-2xl">辞</div>
-                    <p class="mt-1 text-sm font-bold text-blue-800">Dictionary</p>
-                </a>
-            </div>
-        </div>
-
-        <div class="rounded-2xl bg-white p-6 shadow-sm">
-            <h2 class="mb-4 text-lg font-black">My Courses</h2>
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                @foreach ($courseProgress as $cp)
-                    <a href="{{ route('courses.show', $cp['course']) }}" class="rounded-xl border border-slate-100 p-4 hover:border-indigo-200 hover:bg-indigo-50/30">
-                        <div class="text-2xl font-black text-slate-700">{{ $cp['course']->level }}</div>
-                        <p class="font-bold">{{ $cp['course']->title }}</p>
-                        @if ($cp['enrolled'])
-                            <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                                <div class="h-full bg-indigo-600" style="width:{{ $cp['percent'] }}%"></div>
-                            </div>
-                            <p class="mt-1 text-xs text-slate-400">{{ $cp['completed'] }}/{{ $cp['total'] }} lessons</p>
-                        @else
-                            <p class="mt-2 text-xs text-slate-400">Tap to unlock</p>
-                        @endif
-                    </a>
-                @endforeach
-            </div>
-        </div>
-    </div>
-
-    <div class="space-y-6">
-        <div class="rounded-2xl bg-white p-6 shadow-sm">
-            <h2 class="mb-4 text-lg font-black">Your Progress</h2>
-            <ul class="space-y-3 text-sm">
-                <li class="flex items-center justify-between"><span class="text-slate-500">Lessons</span><span class="font-bold">{{ $progress->lessons_completed }}</span></li>
-                <li class="flex items-center justify-between"><span class="text-slate-500">Quizzes taken</span><span class="font-bold">{{ $quizzesTaken }}</span></li>
-                <li class="flex items-center justify-between"><span class="text-slate-500">Total XP</span><span class="font-bold">{{ number_format($progress->xp) }}</span></li>
-                <li class="flex items-center justify-between"><span class="text-slate-500">Day streak</span><span class="font-bold">🔥 {{ $progress->streak }}</span></li>
-            </ul>
-        </div>
-
-        @if ($recommendedCourse)
-            <div class="rounded-2xl bg-white p-6 shadow-sm">
-                <h2 class="text-lg font-black">Recommended Course</h2>
-                <p class="mb-3 text-xs text-slate-400">Based on your placement test</p>
-                <div class="rounded-xl bg-gradient-to-br from-indigo-50 to-pink-50 p-4">
-                    <span class="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-bold text-indigo-700">RECOMMENDED</span>
-                    <p class="mt-2 text-xl font-black">{{ $recommendedCourse->title }}</p>
-                    <a href="{{ route('courses.show', $recommendedCourse) }}" class="mt-3 block rounded-xl bg-indigo-600 py-2.5 text-center text-sm font-bold text-white hover:bg-indigo-700">Start Course →</a>
-                </div>
-            </div>
-        @else
-            <div class="rounded-2xl bg-white p-6 shadow-sm">
-                <h2 class="text-lg font-black">Not sure where to start?</h2>
-                <a href="{{ route('placement-test.index') }}" class="mt-3 block rounded-xl bg-indigo-600 py-2.5 text-center text-sm font-bold text-white hover:bg-indigo-700">Take the Placement Test →</a>
-            </div>
-        @endif
-
-        <a href="{{ route('premium') }}" class="block rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 p-6 text-white">
-            <span class="text-xl">✨</span>
-            <p class="mt-2 font-black">Upgrade to Premium</p>
-            <p class="mt-1 text-xs text-indigo-100">Unlock all lessons and advanced features.</p>
-            <span class="mt-3 block rounded-xl bg-white py-2 text-center text-sm font-bold text-indigo-700">See Details →</span>
-        </a>
-    </div>
+<section class="rounded-2xl bg-white p-6 shadow-sm"><h2 class="text-xl font-black">My Courses</h2><div class="mt-4 grid gap-4 sm:grid-cols-2">@forelse($courseProgress as $cp)<a href="{{ route('courses.show',$cp['course']) }}" class="rounded-2xl border border-slate-200 p-4 hover:border-indigo-300"><div class="flex justify-between"><div><span class="text-xs font-black text-indigo-600">{{ $cp['course']->level }}</span><p class="font-black">{{ $cp['course']->title }}</p></div><b>{{ $cp['percent'] }}%</b></div><div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full bg-indigo-600" style="width:{{ $cp['percent'] }}%"></div></div><p class="mt-2 text-xs text-slate-400">{{ $cp['completed'] }}/{{ $cp['total'] }} lessons · {{ $cp['average_exam'] }}% avg exam</p></a>@empty<p class="text-slate-400">No enrolled courses.</p>@endforelse</div></section>
 </div>
+
+<aside class="space-y-6"><section class="rounded-2xl bg-white p-6 shadow-sm"><h2 class="text-xl font-black">Progress Report</h2><div class="mt-4 space-y-3 text-sm"><div class="flex justify-between"><span class="text-slate-500">Lessons completed</span><b>{{ $progress->lessons_completed }}</b></div><div class="flex justify-between"><span class="text-slate-500">Exam attempts</span><b>{{ $quizzesTaken }}</b></div><div class="flex justify-between"><span class="text-slate-500">Average exam</span><b>{{ $averageExam }}%</b></div><div class="flex justify-between"><span class="text-slate-500">Certificates</span><b>{{ $certificates->count() }}</b></div><div class="flex justify-between"><span class="text-slate-500">Streak</span><b>🔥 {{ $progress->streak }}</b></div></div><a href="{{ route('progress.index') }}" class="mt-5 block rounded-xl bg-slate-950 py-3 text-center font-black text-white">Open Full Report</a></section>
+@if($recommendedCourse)<section class="rounded-2xl bg-white p-6 shadow-sm"><p class="text-xs font-black text-indigo-600">PLACEMENT RECOMMENDATION</p><h2 class="mt-2 text-xl font-black">{{ $recommendedCourse->title }}</h2><p class="mt-2 text-sm text-slate-500">Based on your latest level test.</p><a href="{{ route('courses.show',$recommendedCourse) }}" class="mt-4 block rounded-xl bg-indigo-600 py-3 text-center font-black text-white">View Course</a></section>@endif
+<section class="rounded-2xl bg-gradient-to-br from-slate-950 to-indigo-950 p-6 text-white"><h2 class="text-xl font-black">Practice with people</h2><p class="mt-2 text-sm text-slate-300">Find a tutor or add learners as friends and practice by message.</p><div class="mt-4 grid gap-2"><a href="{{ route('teachers.index') }}" class="rounded-xl bg-white/10 py-3 text-center font-black">Find Tutors</a><a href="{{ route('friends.index') }}" class="rounded-xl bg-white py-3 text-center font-black text-slate-950">Find Practice Partners</a></div></section></aside></div>
 @endsection

@@ -1,30 +1,10 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-
-        <title>{{ config('app.name', 'Laravel') }}</title>
-
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="font-sans text-gray-900 antialiased">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100 dark:bg-gray-900">
-            <div>
-                <a href="/">
-                    <x-application-logo class="w-20 h-20 fill-current text-gray-500" />
-                </a>
-            </div>
-
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white dark:bg-gray-800 shadow-md overflow-hidden sm:rounded-lg">
-                {{ $slot }}
-            </div>
-        </div>
-    </body>
-</html>
+<html lang="{{ str_replace('_','-',app()->getLocale()) }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}"><title>{{ config('app.name','KotobaNest') }}</title>@vite(['resources/css/app.css','resources/js/app.js'])</head>
+<body class="min-h-screen bg-slate-950 text-slate-900 antialiased">
+<div class="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top_left,_#4f46e5_0,_transparent_34%),radial-gradient(circle_at_bottom_right,_#ec4899_0,_transparent_28%),linear-gradient(135deg,#020617,#111827)]">
+<div class="absolute inset-0 opacity-30" style="background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:32px 32px"></div>
+<div class="relative mx-auto grid min-h-screen max-w-7xl items-center gap-10 px-4 py-10 lg:grid-cols-2 lg:px-8">
+    <section class="hidden text-white lg:block"><a href="/" class="inline-flex items-center gap-3"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-2xl font-black">あ</span><span class="text-2xl font-black">KotobaNest</span></a><p class="mt-10 text-xs font-black uppercase tracking-[.25em] text-indigo-300">Japanese learning, redesigned</p><h1 class="mt-4 max-w-xl text-5xl font-black leading-tight">Learn with a clear path, real progress, and a community around you.</h1><p class="mt-5 max-w-lg text-lg text-slate-300">N5–N1 courses, lesson exams, teachers, practice partners, progress reports and certificates in one platform.</p><div class="mt-8 grid max-w-lg grid-cols-3 gap-3 text-center"><div class="rounded-2xl border border-white/10 bg-white/5 p-4"><b class="text-xl">N5–N1</b><span class="mt-1 block text-xs text-slate-400">Courses</span></div><div class="rounded-2xl border border-white/10 bg-white/5 p-4"><b class="text-xl">70%</b><span class="mt-1 block text-xs text-slate-400">Pass rule</span></div><div class="rounded-2xl border border-white/10 bg-white/5 p-4"><b class="text-xl">PDF</b><span class="mt-1 block text-xs text-slate-400">Certificates</span></div></div></section>
+    <section class="mx-auto w-full max-w-lg"><div class="rounded-[2rem] border border-white/10 bg-white p-6 shadow-2xl sm:p-8"><a href="/" class="mb-6 flex items-center gap-2 lg:hidden"><span class="grid h-10 w-10 place-items-center rounded-xl bg-indigo-600 font-black text-white">あ</span><b>KotobaNest</b></a>{{ $slot }}</div></section>
+</div></div></body></html>

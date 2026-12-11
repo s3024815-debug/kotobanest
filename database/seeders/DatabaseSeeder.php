@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call(CourseCurriculumSeeder::class);
         $this->call(N5N4CurriculumSeeder::class);
+        $this->call(N3N2N1CurriculumSeeder::class);
         $this->call(FillCurriculumContentSeeder::class);
         $this->call(QuizQuestionSeeder::class);
     }

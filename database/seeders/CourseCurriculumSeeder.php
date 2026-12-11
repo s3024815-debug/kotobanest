@@ -30,25 +30,25 @@ class CourseCurriculumSeeder extends Seeder
         ];
 
         foreach ($levels as $levelIndex => [$level, $description]) {
-            $course = Course::updateOrCreate(
+            $course = Course::firstOrCreate(
                 ['slug' => strtolower($level)],
                 ['title' => "JLPT {$level} Complete Course", 'level' => $level, 'description' => $description, 'position' => $levelIndex + 1, 'is_published' => true]
             );
 
             foreach ($sections as $sectionIndex => [$name, $icon, $modules]) {
-                $section = CourseSection::updateOrCreate(
+                $section = CourseSection::firstOrCreate(
                     ['course_id' => $course->id, 'slug' => Str::slug($name)],
                     ['name' => $name, 'icon' => $icon, 'position' => $sectionIndex + 1]
                 );
 
                 foreach ($modules as $moduleIndex => $moduleTitle) {
-                    $module = CourseModule::updateOrCreate(
+                    $module = CourseModule::firstOrCreate(
                         ['course_section_id' => $section->id, 'position' => $moduleIndex + 1],
                         ['title' => $moduleTitle, 'description' => "{$level} {$name}: {$moduleTitle}"]
                     );
 
                     for ($lessonNumber = 1; $lessonNumber <= 3; $lessonNumber++) {
-                        Lesson::updateOrCreate(
+                        Lesson::firstOrCreate(
                             ['course_module_id' => $module->id, 'position' => $lessonNumber],
                             [
                                 'title' => "{$moduleTitle} Lesson {$lessonNumber}",

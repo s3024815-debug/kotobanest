@@ -18,11 +18,10 @@ class HomeController extends Controller
             'lessons' => Lesson::where('status', 'published')->where('title', 'not like', '%Coming Soon%')->count(),
             'vocabulary' => Vocabulary::where('status', 'published')->count(),
             'kanji' => Kanji::where('status', 'published')->count(),
-            'courses' => Course::where('is_published', true)->whereIn('level', ['N5', 'N4'])->count(),
+            'courses' => Course::where('is_published', true)->count(),
         ];
 
         $courses = Course::where('is_published', true)
-            ->whereIn('level', ['N5', 'N4'])
             ->with('sections.modules.lessons')
             ->orderBy('position')
             ->get()

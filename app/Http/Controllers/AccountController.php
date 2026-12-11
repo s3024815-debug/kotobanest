@@ -28,6 +28,8 @@ class AccountController extends Controller
             'username' => ['nullable', 'alpha_dash', 'max:50', Rule::unique('users')->ignore($user->id)],
             'country' => ['nullable', 'string', 'max:100'],
             'native_language' => ['nullable', 'string', 'max:100'],
+            'learning_goal' => ['nullable', 'string', 'max:160'],
+            'preferred_currency' => ['required', 'in:JPY,USD,EUR,GBP,BDT,INR,KRW,AUD,CAD'],
             'current_jlpt' => ['required', 'in:N5,N4,N3,N2,N1'],
             'bio' => ['nullable', 'string', 'max:500'],
         ]);

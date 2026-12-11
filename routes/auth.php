@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Controllers\Auth\EmailVerificationCodeController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -36,6 +37,10 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('verify-code', [EmailVerificationCodeController::class, 'show'])->name('verification.code.notice');
+    Route::post('verify-code', [EmailVerificationCodeController::class, 'verify'])->name('verification.code.verify');
+    Route::post('verify-code/resend', [EmailVerificationCodeController::class, 'resend'])->middleware('throttle:3,1')->name('verification.code.resend');
+
     Route::get('verify-email', EmailVerificationPromptController::class)
         ->name('verification.notice');
 

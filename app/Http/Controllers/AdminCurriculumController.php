@@ -95,7 +95,12 @@ class AdminCurriculumController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:120'],
             'level' => ['required', 'string', 'max:30'],
-            'description' => ['nullable', 'string', 'max:1000'],
+            'description' => ['nullable', 'string', 'max:3000'],
+            'short_description' => ['nullable', 'string', 'max:255'],
+            'price_jpy' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'is_premium' => ['nullable', 'boolean'],
+            'certificate_enabled' => ['nullable', 'boolean'],
+            'final_exam_pass_percent' => ['nullable', 'integer', 'min:1', 'max:100'],
             'is_published' => ['nullable', 'boolean'],
         ]);
 
@@ -104,6 +109,11 @@ class AdminCurriculumController extends Controller
             'slug' => $this->uniqueCourseSlug($data['title']),
             'level' => strtoupper($data['level']),
             'description' => $data['description'] ?? null,
+            'short_description' => $data['short_description'] ?? null,
+            'price_jpy' => $data['price_jpy'] ?? 0,
+            'is_premium' => $request->boolean('is_premium'),
+            'certificate_enabled' => $request->boolean('certificate_enabled'),
+            'final_exam_pass_percent' => $data['final_exam_pass_percent'] ?? 70,
             'position' => (Course::max('position') ?? -1) + 1,
             'is_published' => $request->boolean('is_published'),
         ]);
@@ -116,7 +126,12 @@ class AdminCurriculumController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:120'],
             'level' => ['required', 'string', 'max:30'],
-            'description' => ['nullable', 'string', 'max:1000'],
+            'description' => ['nullable', 'string', 'max:3000'],
+            'short_description' => ['nullable', 'string', 'max:255'],
+            'price_jpy' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'is_premium' => ['nullable', 'boolean'],
+            'certificate_enabled' => ['nullable', 'boolean'],
+            'final_exam_pass_percent' => ['nullable', 'integer', 'min:1', 'max:100'],
             'is_published' => ['nullable', 'boolean'],
         ]);
 
@@ -124,6 +139,11 @@ class AdminCurriculumController extends Controller
             'title' => $data['title'],
             'level' => strtoupper($data['level']),
             'description' => $data['description'] ?? null,
+            'short_description' => $data['short_description'] ?? null,
+            'price_jpy' => $data['price_jpy'] ?? 0,
+            'is_premium' => $request->boolean('is_premium'),
+            'certificate_enabled' => $request->boolean('certificate_enabled'),
+            'final_exam_pass_percent' => $data['final_exam_pass_percent'] ?? 70,
             'is_published' => $request->boolean('is_published'),
         ]);
 
@@ -214,6 +234,13 @@ class AdminCurriculumController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'content' => ['nullable', 'string'],
+            'learning_objectives' => ['nullable', 'string'],
+            'lesson_summary' => ['nullable', 'string'],
+            'assignment_prompt' => ['nullable', 'string'],
+            'audio_url' => ['nullable', 'url', 'max:500'],
+            'video_url' => ['nullable', 'url', 'max:500'],
+            'pass_percent' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'requires_exam' => ['nullable', 'boolean'],
             'estimated_minutes' => ['required', 'integer', 'min:1', 'max:300'],
             'xp_reward' => ['required', 'integer', 'min:0', 'max:1000'],
             'status' => ['required', 'in:published,draft'],
@@ -226,6 +253,13 @@ class AdminCurriculumController extends Controller
             'category' => $section->name,
             'level' => $section->course->level,
             'content' => $data['content'] ?? '',
+            'learning_objectives' => $data['learning_objectives'] ?? null,
+            'lesson_summary' => $data['lesson_summary'] ?? null,
+            'assignment_prompt' => $data['assignment_prompt'] ?? null,
+            'audio_url' => $data['audio_url'] ?? null,
+            'video_url' => $data['video_url'] ?? null,
+            'pass_percent' => $data['pass_percent'] ?? 70,
+            'requires_exam' => $request->has('requires_exam') ? $request->boolean('requires_exam') : true,
             'status' => $data['status'],
             'position' => ($module->lessons()->max('position') ?? -1) + 1,
             'estimated_minutes' => $data['estimated_minutes'],
@@ -237,13 +271,22 @@ class AdminCurriculumController extends Controller
 
     public function updateLesson(Request $request, Lesson $lesson): RedirectResponse
     {
-        $lesson->update($request->validate([
+        $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'content' => ['nullable', 'string'],
+            'learning_objectives' => ['nullable', 'string'],
+            'lesson_summary' => ['nullable', 'string'],
+            'assignment_prompt' => ['nullable', 'string'],
+            'audio_url' => ['nullable', 'url', 'max:500'],
+            'video_url' => ['nullable', 'url', 'max:500'],
+            'pass_percent' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'requires_exam' => ['nullable', 'boolean'],
             'estimated_minutes' => ['required', 'integer', 'min:1', 'max:300'],
             'xp_reward' => ['required', 'integer', 'min:0', 'max:1000'],
             'status' => ['required', 'in:published,draft'],
-        ]));
+        ]);
+        $data['requires_exam'] = $request->boolean('requires_exam');
+        $lesson->update($data);
 
         return back()->with('success', 'Lesson updated successfully.');
     }
