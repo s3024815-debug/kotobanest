@@ -1,5 +1,5 @@
 <!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{{ $kanji->character }} - KotobaNest</title>@vite(['resources/css/app.css','resources/js/app.js'])</head><body class="kb-body">
-<header class="kb-nav"><a href="/" class="kb-logo"><span>あ</span>KotobaNest</a><nav class="kb-links"><a href="{{ route('home') }}">Home</a><a href="{{ route('kanji.index') }}">Kanji</a>@auth<a class="kb-login" href="{{ route('dashboard') }}">Dashboard</a>@else<a class="kb-login" href="{{ route('login') }}">Login</a>@endauth</nav></header>
+<header class="kb-nav"><a href="/" class="kb-logo"><span>あ</span>KotobaNest</a>@include('partials.public-menu')</header>
 <main class="kb-lesson-wrap"><article class="kb-lesson kb-kanji-detail" x-data="{ stroke: false }"><p class="kb-badge">{{ $kanji->level }} Kanji</p>
 <div class="kb-kanji-big" :class="{ 'kb-stroke-font': stroke }">{{ $kanji->character }}</div>
 <button class="kb-btn kb-secondary" style="display:block;margin:0 auto 20px;" @click="stroke = !stroke" x-text="stroke ? 'Hide stroke order' : 'Show stroke order (kakikata)'"></button>

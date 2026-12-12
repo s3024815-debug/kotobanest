@@ -20,7 +20,8 @@
                 @foreach($courses as $course)
                     @php $lessonCount=$course->sections->flatMap->modules->flatMap->lessons->count(); $enrolled=in_array($course->id,$enrolledIds,true); @endphp
                     <article class="group overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
-                        <div class="relative h-44 overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-700 p-6 text-white">
+                        <div class="relative min-h-48 overflow-hidden kb-level-art kb-level-art-{{ strtolower($course->level) }} p-6 text-white">
+                            <span class="kb-level-glyph" aria-hidden="true">{{ ['N5'=>'始','N4'=>'学','N3'=>'進','N2'=>'実','N1'=>'極'][$course->level] ?? '日' }}</span>
                             <div class="absolute -right-12 -top-10 h-44 w-44 rounded-full bg-pink-400/25 blur-2xl"></div>
                             <span class="inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-black">{{ $course->level }} · {{ $enrolled ? 'ENROLLED' : 'PREMIUM' }}</span>
                             <h2 class="mt-5 text-2xl font-black">{{ $course->title }}</h2>

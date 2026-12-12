@@ -9,16 +9,7 @@
 <body class="kb-body">
     <header class="kb-nav">
         <a href="/" class="kb-logo"><span>あ</span>KotobaNest</a>
-        <nav class="kb-links">
-            <a href="{{ route('lessons.index') }}">Lessons</a>
-            <a href="{{ route('dictionary.index') }}">Dictionary</a>
-            <a href="{{ route('quiz') }}">Quiz</a>
-            @auth
-                <a class="kb-login" href="{{ route('dashboard') }}">Dashboard</a>
-            @else
-                <a class="kb-login" href="{{ route('login') }}">Login</a>
-            @endauth
-        </nav>
+        @include('partials.public-menu')
     </header>
 
     <main class="kb-section" style="max-width:820px;margin:0 auto;"
@@ -34,7 +25,7 @@
                 type="text"
                 x-model="q"
                 @input.debounce.250ms="search()"
-                placeholder="Try 食べる, taberu, eat, or খাওয়া..."
+                placeholder="Try 食べる, taberu, or eat..."
                 autofocus
                 style="width:100%;padding:1rem 1.25rem;border-radius:1rem;border:1px solid var(--border);font-size:1.05rem;box-shadow:var(--shadow);"
             >

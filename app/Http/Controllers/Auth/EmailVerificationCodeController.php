@@ -24,6 +24,9 @@ class EmailVerificationCodeController extends Controller
         $request->validate(['code' => 'required|digits:6']);
 
         $user = $request->user();
+        if ($user->hasVerifiedEmail()) {
+            return redirect()->route('dashboard');
+        }
 
         $invalid = ! $user->email_verification_code
             || ! $user->email_verification_code_expires_at
@@ -52,6 +55,9 @@ class EmailVerificationCodeController extends Controller
     public function resend(Request $request)
     {
         $user = $request->user();
+        if ($user->hasVerifiedEmail()) {
+            return redirect()->route('dashboard');
+        }
         $code = (string) random_int(100000, 999999);
 
         $user->forceFill([
@@ -59,23 +65,16 @@ class EmailVerificationCodeController extends Controller
             'email_verification_code_expires_at' => now()->addMinutes(15),
         ])->save();
 
-        $showDevCode = app()->environment('local') || (bool) config('app.debug');
-        if ($showDevCode) {
-            session(['dev_verification_code' => $code]);
-        }
+        $request->session()->forget('dev_verification_code');
 
         try {
             $user->notify(new EmailVerificationCodeNotification($code));
         } catch (\Throwable $e) {
             report($e);
 
-            if (! $showDevCode) {
-                return back()->with('error', 'Could not send email. Check your MAIL_* hosting settings.');
-            }
+            return back()->with('error', 'Could not send email. Please try again later.');
         }
 
-        return back()->with('success', $showDevCode
-            ? 'A new local test code was generated. Use the code shown below.'
-            : 'A new verification code was sent.');
+        return back()->with('success', 'A new verification code was sent.');
     }
 }

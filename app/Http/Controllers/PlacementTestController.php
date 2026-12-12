@@ -31,7 +31,9 @@ class PlacementTestController extends Controller
         if($questions->count()<10){
             $questions=PlacementQuestion::where('is_active',true)->inRandomOrder()->limit(20)->get();
         }
-        abort_if($questions->isEmpty(),404,'Placement question bank is empty. Run php artisan kotobanest:upgrade.');
+        if ($questions->isEmpty()) {
+            return view('placement-test.unavailable');
+        }
         session(['placement_question_ids'=>$questions->pluck('id')->all(), 'last_placement_question_ids'=>$questions->pluck('id')->all()]);
         return view('placement-test.index',compact('questions'));
     }

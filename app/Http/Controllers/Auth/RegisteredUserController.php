@@ -63,26 +63,18 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        // Local development convenience: show the code on-screen only locally/debug.
-        $showDevCode = app()->environment('local') || (bool) config('app.debug');
-        if ($showDevCode) {
-            session(['dev_verification_code' => $code]);
-        }
+        $request->session()->forget('dev_verification_code');
 
         try {
             $user->notify(new EmailVerificationCodeNotification($code));
         } catch (\Throwable $e) {
             report($e);
 
-            if (! $showDevCode) {
-                return redirect()->route('verification.code.notice')
-                    ->with('error', 'Your account was created, but the verification email could not be sent. Please use Resend after checking the mail settings.');
-            }
+            return redirect()->route('verification.code.notice')
+                ->with('error', 'Your account was created, but the email could not be sent. Please try sending a new code.');
         }
 
         return redirect()->route('verification.code.notice')
-            ->with('success', $showDevCode
-                ? 'Local test mode is active. Use the verification code shown below.'
-                : 'A 6-digit verification code was sent to your email.');
+            ->with('success', 'A 6-digit verification code was sent to your email.');
     }
 }

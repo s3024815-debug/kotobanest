@@ -309,3 +309,45 @@ html{scroll-behavior:smooth}
 
 .kb-continue-card{display:flex;gap:16px;align-items:center;background:var(--glass);border:1px solid var(--border);border-radius:20px;padding:16px 20px;box-shadow:var(--shadow);}
 .kb-continue-thumb{width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--violet));display:grid;place-items:center;color:#fff;font-weight:900;font-size:1.3rem;flex-shrink:0;}
+
+/* KotobaNest mobile-first commercial UI */
+.kb-mobile-menu{display:none;position:relative}
+.kb-mobile-menu summary{list-style:none;display:flex;align-items:center;gap:7px;cursor:pointer;border:1px solid #dbe3f0;background:white;color:#172554;padding:10px 12px;border-radius:12px;font-size:.85rem;font-weight:700;min-height:44px}
+.kb-mobile-menu summary::-webkit-details-marker{display:none}
+.kb-mobile-links{position:absolute;top:calc(100% + 12px);right:0;width:min(300px,calc(100vw - 32px));max-height:70vh;overflow:auto;padding:10px;display:grid;gap:3px;border:1px solid #dbe3f0;border-radius:18px;background:#fff;box-shadow:0 20px 50px #0f172a22}
+.kb-mobile-links a{display:block;padding:12px 14px;border-radius:10px;color:#0f172a;font-weight:650;text-decoration:none}
+.kb-mobile-links a:hover,.kb-mobile-links a:focus-visible{background:#eef2ff;color:#3730a3}
+.kb-mobile-links .kb-login{text-align:center}
+.kb-nav :focus-visible{outline:3px solid #818cf8;outline-offset:3px}
+.kb-level-art{position:relative;isolation:isolate;overflow:hidden;color:white;background:#364a78}
+.kb-level-art::before{content:'';position:absolute;z-index:-1;inset:0;opacity:.22;background:repeating-radial-gradient(circle at 86% 76%,transparent 0 16px,#ffffff 17px 18px,transparent 19px 34px)}
+.kb-level-art-n5{background:linear-gradient(135deg,#075e62,#178a88)}
+.kb-level-art-n4{background:linear-gradient(135deg,#1b3879,#526dc7)}
+.kb-level-art-n3{background:linear-gradient(135deg,#48327f,#8654ad)}
+.kb-level-art-n2{background:linear-gradient(135deg,#913c40,#c26346)}
+.kb-level-art-n1{background:linear-gradient(135deg,#15233d,#344d65)}
+.kb-level-art-test{background:linear-gradient(135deg,#854d0e,#b45309)}
+.kb-level-glyph{position:absolute;z-index:-1;right:22px;top:50%;transform:translateY(-50%);font-family:'Noto Sans JP',sans-serif;font-size:6.5rem;line-height:1;font-weight:900;color:#ffffff33;pointer-events:none}
+.kb-level-subtitle{position:absolute;left:16px;bottom:14px;font-size:1rem;letter-spacing:.02em;font-weight:700}
+.kb-course-body h3{font-weight:750;color:var(--dark)}
+.kb-footer-links{flex-wrap:wrap;gap:12px 18px}
+.kb-body [id]{scroll-margin-top:90px}
+.kb-auth-password{position:relative}
+.kb-auth-password input{padding-right:5.2rem}
+.kb-password-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:.8rem;font-weight:700;color:#4338ca;padding:8px;border-radius:8px;min-height:36px}
+.kb-password-toggle:focus-visible{outline:2px solid #4f46e5}
+.kb-otp-icon{animation:kb-otp-enter .5s ease-out both}
+@keyframes kb-otp-enter{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:1100px){.kb-nav .kb-links{display:none}.kb-mobile-menu{display:block}}
+@media(max-width:600px){.kb-nav{min-height:68px;padding:0 16px}.kb-logo{font-size:1.12rem;gap:9px}.kb-logo span{width:38px;height:38px;border-radius:12px}.kb-section{width:calc(100% - 32px);padding:40px 0}.kb-title{margin-bottom:24px}.kb-title h2{font-size:clamp(1.55rem,6vw,2rem);font-weight:750;letter-spacing:-.03em;line-height:1.2}.kb-hero-copy h1{font-size:clamp(2.35rem,10vw,3.25rem);line-height:1.05;letter-spacing:-.045em}.kb-hero-v2{width:calc(100% - 32px);min-height:0;padding:40px 0;gap:22px}.kb-lead{font-size:1rem;line-height:1.65}.kb-hero-visual{min-height:260px}.kb-word-main h2{font-size:4rem}.kb-word-main{padding:22px}.kb-cta-v2{width:calc(100% - 32px);margin:24px auto 40px;padding:36px 16px;border-radius:24px}.kb-cta-v2 h2{font-size:1.85rem;line-height:1.2}.kb-footer{padding:24px 16px}.kb-course-banner{height:124px}.kb-continue-card{flex-wrap:wrap}.kb-body .kb-grid{grid-template-columns:minmax(0,1fr)!important}}
+@media(prefers-reduced-motion:reduce){.kb-otp-icon{animation:none}html{scroll-behavior:auto}.kb-course-card,.kb-btn{transition:none}}
+@media (max-width: 1100px) {
+    .kb-footer-links {
+        display: none !important;
+    }
+
+    .kb-footer {
+        text-align: center;
+        justify-content: center;
+    }
+}

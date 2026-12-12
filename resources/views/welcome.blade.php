@@ -13,19 +13,7 @@
             KotobaNest
         </a>
 
-        <nav class="kb-links">
-            <a href="{{ route('courses.index') }}">Courses</a>
-            <a href="{{ route('lessons.index') }}">Lessons</a>
-            <a href="{{ route('dictionary.index') }}">Dictionary</a>
-            <a href="{{ route('quiz') }}">Quiz</a>
-            <a href="{{ route('premium') }}">Pricing</a>
-            @auth
-                <a class="kb-login" href="{{ route('dashboard') }}">Dashboard</a>
-            @else
-                <a href="{{ route('login') }}">Login</a>
-                <a class="kb-login" href="{{ route('register') }}">Start Free</a>
-            @endauth
-        </nav>
+        @include('partials.public-menu')
     </header>
 
     <main>
@@ -64,11 +52,24 @@
                 </div>
 
                 <div class="kb-word-main">
+                    @php
+                        $dailyWords = [
+                            ['言葉','ことば / kotoba','Word / Language','日本語の言葉を勉強します。'],
+                            ['朝','あさ / asa','Morning','朝、コーヒーを飲みます。'],
+                            ['空','そら / sora','Sky','空が青いです。'],
+                            ['旅','たび / tabi','Journey','日本を旅したいです。'],
+                            ['夢','ゆめ / yume','Dream','私には夢があります。'],
+                            ['友達','ともだち / tomodachi','Friend','友達と話します。'],
+                            ['勉強','べんきょう / benkyou','Study','毎日、日本語を勉強します。'],
+                        ];
+                        $day = now('Asia/Tokyo')->startOfDay();
+                        $dailyWord = $dailyWords[(int) floor(($day->timestamp + 32400) / 86400) % count($dailyWords)];
+                    @endphp
                     <p>Word of the Day</p>
-                    <h2>言葉</h2>
-                    <b>ことば / kotoba</b>
-                    <span>Word / Language</span>
-                    <div class="kb-example">日本語の言葉を勉強します。</div>
+                    <h2>{{ $dailyWord[0] }}</h2>
+                    <b>{{ $dailyWord[1] }}</b>
+                    <span>{{ $dailyWord[2] }}</span>
+                    <div class="kb-example">{{ $dailyWord[3] }}</div>
                 </div>
 
                 <div class="kb-floating-card card-two">
@@ -134,8 +135,10 @@
             <div class="kb-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));">
                 @foreach ($courses as $c)
                     <a class="kb-course-card" href="{{ route('courses.show', $c['course']) }}">
-                        <div class="kb-course-banner" style="background:linear-gradient(135deg,var(--blue),var(--violet));">
+                        <div class="kb-course-banner kb-level-art kb-level-art-{{ strtolower($c['course']->level) }}">
                             <span class="kb-course-tag">{{ $c['course']->level }}</span>
+                            <span class="kb-level-glyph" aria-hidden="true">{{ ['N5'=>'始','N4'=>'学','N3'=>'進','N2'=>'実','N1'=>'極'][$c['course']->level] ?? '日' }}</span>
+                            <span class="kb-level-subtitle">{{ ['N5'=>'Foundations','N4'=>'Everyday Japanese','N3'=>'Intermediate','N2'=>'Advanced','N1'=>'Mastery'][$c['course']->level] ?? 'Japanese' }}</span>
                         </div>
                         <div class="kb-course-body">
                             <h3>{{ $c['course']->title }}</h3>
@@ -145,8 +148,8 @@
                     </a>
                 @endforeach
                 <a class="kb-course-card" href="{{ route('placement-test.index') }}">
-                    <div class="kb-course-banner" style="background:linear-gradient(135deg,#f59e0b,#ec4899);">
-                        <span class="kb-course-tag">Free</span>
+                    <div class="kb-course-banner kb-level-art kb-level-art-test">
+                        <span class="kb-course-tag">Free</span><span class="kb-level-glyph" aria-hidden="true">道</span><span class="kb-level-subtitle">Find your level</span>
                     </div>
                     <div class="kb-course-body">
                         <h3>Not sure where to start?</h3>
@@ -193,7 +196,7 @@
                     <span>🎓</span>
                     <h3>Free</h3>
                     <p>Create an account, use the dictionary and placement test, preview the learning experience, and choose the course that fits your level.</p>
-                    <p style="font-weight:800;color:var(--dark);font-size:1.4rem;margin-top:.5rem;">৳0</p>
+                    <p style="font-weight:800;color:var(--dark);font-size:1.4rem;margin-top:.5rem;">Free access</p>
                 </div>
                 <a class="kb-card" href="{{ route('premium') }}" style="border:2px solid var(--violet);">
                     <span>✨</span>

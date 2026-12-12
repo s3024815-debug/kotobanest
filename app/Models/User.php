@@ -17,7 +17,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'name','email','password','username','role','status','country','preferred_currency','native_language','learning_goal','current_jlpt','active_course_id','avatar','bio','xp','streak','last_login_at','placement_test_completed_at','placement_test_result','email_verification_code','email_verification_code_expires_at',
     ];
 
-    protected $hidden = ['password','remember_token'];
+    protected $hidden = ['password','remember_token','email_verification_code','email_verification_code_expires_at'];
 
     protected function casts(): array
     {
