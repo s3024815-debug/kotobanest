@@ -46,7 +46,8 @@ class AdminCurriculumController extends Controller
             ->orderBy('position')
             ->get();
 
-        return view('admin.curriculum.course', compact('course', 'sections', 'search'));
+        $materials = \App\Models\CourseMaterial::where('course_id',$course->id)->whereNull('lesson_id')->latest()->get();
+        return view('admin.curriculum.course', compact('course', 'sections', 'search', 'materials'));
     }
 
     public function showSection(Request $request, CourseSection $section): View
@@ -87,7 +88,8 @@ class AdminCurriculumController extends Controller
     public function editLesson(Lesson $lesson): View
     {
         $lesson->load('module.section.course');
-        return view('admin.curriculum.lesson-edit', compact('lesson'));
+        $materials = \App\Models\CourseMaterial::where('lesson_id',$lesson->id)->latest()->get();
+        return view('admin.curriculum.lesson-edit', compact('lesson','materials'));
     }
 
     public function storeCourse(Request $request): RedirectResponse
@@ -273,12 +275,14 @@ class AdminCurriculumController extends Controller
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'content' => ['nullable', 'string'],
+            'content' => ['nullable', 'string', 'max:200000'],
+            'rich_mode' => ['nullable','boolean'],
+            'rich_content' => ['nullable','string','max:200000'],
             'learning_objectives' => ['nullable', 'string'],
             'lesson_summary' => ['nullable', 'string'],
             'assignment_prompt' => ['nullable', 'string'],
-            'audio_url' => ['nullable', 'url', 'max:500'],
-            'video_url' => ['nullable', 'url', 'max:500'],
+            'audio_url' => ['nullable', 'url:https', 'max:500'],
+            'video_url' => ['nullable', 'url:https', 'max:500'],
             'pass_percent' => ['nullable', 'integer', 'min:1', 'max:100'],
             'requires_exam' => ['nullable', 'boolean'],
             'estimated_minutes' => ['required', 'integer', 'min:1', 'max:300'],
@@ -286,6 +290,14 @@ class AdminCurriculumController extends Controller
             'status' => ['required', 'in:published,draft'],
         ]);
         $data['requires_exam'] = $request->boolean('requires_exam');
+        if ($request->boolean('rich_mode')) {
+            $data['rich_content'] = \App\Support\LessonHtml::clean($data['rich_content'] ?? '');
+            $data['content'] = \App\Support\LessonHtml::plain($data['rich_content']);
+        } else {
+            $data['rich_content'] = null;
+            $data['content'] = $data['content'] ?? '';
+        }
+        unset($data['rich_mode']);
         $lesson->update($data);
 
         return back()->with('success', 'Lesson updated successfully.');

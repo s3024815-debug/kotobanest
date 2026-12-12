@@ -12,6 +12,7 @@
 
     <div class="mt-8 grid gap-6 lg:grid-cols-[1fr_300px]">
         <div class="space-y-5">
+@if($enrollment) @include('materials.links',['materials'=>$materials]) @endif
             @php $globalPreviousComplete=true; @endphp
             @foreach($course->sections as $section)
                 <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="mb-4 flex items-center gap-3"><span class="text-2xl">{{ $section->icon ?: '📘' }}</span><div><h2 class="text-xl font-black">{{ $section->name }}</h2><p class="text-sm text-slate-400">Structured lessons with integrated skills</p></div></div>

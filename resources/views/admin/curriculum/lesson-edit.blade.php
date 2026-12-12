@@ -10,10 +10,11 @@
 <div><label class="kb-stat">Status</label><select class="kb-select" name="status"><option value="published" @selected(old('status',$lesson->status)==='published')>Published</option><option value="draft" @selected(old('status',$lesson->status)==='draft')>Draft</option></select></div>
 <div style="display:flex;align-items:end"><label><input type="checkbox" name="requires_exam" value="1" @checked(old('requires_exam',$lesson->requires_exam))> Requires lesson exam</label></div>
 <div class="wide"><label class="kb-stat">Learning objectives</label><textarea class="kb-textarea" name="learning_objectives">{{ old('learning_objectives',$lesson->learning_objectives) }}</textarea></div>
-<div class="wide"><label class="kb-stat">Lesson content</label><textarea class="kb-textarea" style="min-height:360px" name="content">{{ old('content',$lesson->content) }}</textarea></div>
+@include('admin.curriculum._rich-editor')
 <div class="wide"><label class="kb-stat">Lesson summary</label><textarea class="kb-textarea" name="lesson_summary">{{ old('lesson_summary',$lesson->lesson_summary) }}</textarea></div>
 <div class="wide"><label class="kb-stat">Assignment / kadai</label><textarea class="kb-textarea" name="assignment_prompt">{{ old('assignment_prompt',$lesson->assignment_prompt) }}</textarea></div>
-<div><label class="kb-stat">Audio URL</label><input class="kb-input" name="audio_url" value="{{ old('audio_url',$lesson->audio_url) }}"></div><div><label class="kb-stat">Video URL</label><input class="kb-input" name="video_url" value="{{ old('video_url',$lesson->video_url) }}"></div>
-<button class="kb-btn kb-primary wide">Save Lesson</button></form>
+<div><label class="kb-stat">Audio URL (HTTPS)</label><input class="kb-input" type="url" name="audio_url" value="{{ old('audio_url',$lesson->audio_url) }}"></div><div><label class="kb-stat">Video URL (HTTPS, e.g. YouTube)</label><input class="kb-input" type="url" name="video_url" value="{{ old('video_url',$lesson->video_url) }}"></div>
+<div class="wide flex flex-wrap gap-3"><button type="submit" class="kb-btn kb-soft" data-kb-save-status="draft">Save Draft</button><button type="submit" class="kb-btn kb-primary" data-kb-save-status="published">Publish Lesson</button><button type="submit" class="kb-btn kb-dark">Save Current Status</button></div></form>
+@include('admin.curriculum._materials',['uploadRoute'=>route('admin.materials.lesson.store',$lesson)])
 <form method="POST" action="{{ route('admin.curriculum.lessons.destroy',$lesson) }}" onsubmit="return confirm('Delete this lesson permanently?')" style="margin-top:18px">@csrf @method('DELETE')<button class="kb-btn kb-danger">Delete lesson</button></form>
 </div></div></x-app-layout>

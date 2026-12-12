@@ -12,7 +12,7 @@ class EnsureUserIsAdmin
     {
         $user = $request->user();
 
-        abort_unless($user && in_array($user->role, ['admin', 'super_admin'], true), 403);
+        abort_unless($user && $user->status === 'active' && $user->hasVerifiedEmail() && in_array($user->role, ['admin', 'super_admin'], true), 403);
 
         return $next($request);
     }

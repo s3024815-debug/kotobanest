@@ -351,3 +351,38 @@ html{scroll-behavior:smooth}
         justify-content: center;
     }
 }
+/* Admin Curriculum UI Fix */
+.kb-shell .kb-card a.kb-btn.kb-primary {
+    color: #ffffff !important;
+    background: #2563eb;
+    min-width: 100px;
+}
+
+.kb-shell .kb-badge {
+    width: auto;
+    height: auto;
+    padding: 7px 12px;
+    border-radius: 20px;
+    letter-spacing: 0;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.kb-shell .kb-published {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.kb-shell .kb-draft {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.kb-shell .kb-actions {
+    margin-top: 0;
+}
+
+.kb-shell .kb-title {
+    text-align: left;
+    margin: 0 0 10px;
+}

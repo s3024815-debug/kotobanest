@@ -40,7 +40,8 @@ class CourseController extends Controller
         }
         $currency = LocalizedPrice::currency(auth()->user(), $request->query('currency'));
         $displayPrice = LocalizedPrice::display($course, $currency);
-        return view('courses.show', compact('course','enrollment','completedIds','totalLessons','completedCount','progressPercent','currency','displayPrice'));
+        $materials = $enrollment ? \App\Models\CourseMaterial::where('course_id',$course->id)->whereNull('lesson_id')->get() : collect();
+        return view('courses.show', compact('course','enrollment','completedIds','totalLessons','completedCount','progressPercent','currency','displayPrice','materials'));
     }
 
     public function enroll(Course $course): RedirectResponse

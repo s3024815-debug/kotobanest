@@ -30,6 +30,7 @@ class LessonController extends Controller {
         $prevLesson=$position!==false?$siblings->get($position-1):null;
         $nextLesson=$position!==false?$siblings->get($position+1):null;
         $bestAttempt=LearningAccess::bestLessonAttempt(auth()->user(),$lesson);
-        return view('lessons.show',compact('lesson','course','siblings','completedIds','prevLesson','nextLesson','bestAttempt'));
+        $materials=\App\Models\CourseMaterial::where('lesson_id',$lesson->id)->where('course_id',$course->id)->get();
+        return view('lessons.show',compact('lesson','course','siblings','completedIds','prevLesson','nextLesson','bestAttempt','materials'));
     }
 }

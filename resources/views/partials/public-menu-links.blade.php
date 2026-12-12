@@ -4,6 +4,7 @@
 <a href="{{ route('dictionary.index') }}">Dictionary</a>
 <a href="{{ route('quiz') }}">Quiz</a>
 <a href="{{ route('premium') }}">Pricing</a>
+<a href="{{ route('japan-life.index') }}">Japan Life</a>
 @auth
     <a href="{{ route('dashboard') }}">Dashboard</a>
     @if(in_array(auth()->user()->role, ['admin', 'super_admin'], true))

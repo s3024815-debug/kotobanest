@@ -2,7 +2,11 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
+use App\Notifications\EmailVerificationCodeNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -18,14 +22,22 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register(): void
     {
+        Notification::fake();
+
         $response = $this->post('/register', [
             'name' => 'Test User',
             'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'Test-Only-Password-2026!',
+            'password_confirmation' => 'Test-Only-Password-2026!',
+            'account_type' => 'student',
         ]);
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertSessionHasNoErrors()->assertRedirect(route('verification.code.notice'));
+        $user = User::where('email', 'test@example.com')->firstOrFail();
+        $this->assertAuthenticatedAs($user);
+        $this->assertFalse($user->hasVerifiedEmail());
+        $response->assertSessionMissing('dev_verification_code');
+        Notification::assertSentTo($user, EmailVerificationCodeNotification::class,
+            fn ($notification) => Hash::check($notification->code, $user->email_verification_code));
     }
 }

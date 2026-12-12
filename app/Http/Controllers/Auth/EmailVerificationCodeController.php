@@ -13,7 +13,7 @@ class EmailVerificationCodeController extends Controller
     public function show(Request $request)
     {
         if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->route('dashboard');
+            return redirect()->route(in_array($request->user()->role, ['admin', 'super_admin'], true) ? 'admin.dashboard' : 'dashboard');
         }
 
         return view('auth.verify-code');
@@ -25,7 +25,7 @@ class EmailVerificationCodeController extends Controller
 
         $user = $request->user();
         if ($user->hasVerifiedEmail()) {
-            return redirect()->route('dashboard');
+            return redirect()->route(in_array($request->user()->role, ['admin', 'super_admin'], true) ? 'admin.dashboard' : 'dashboard');
         }
 
         $invalid = ! $user->email_verification_code
@@ -48,6 +48,11 @@ class EmailVerificationCodeController extends Controller
 
         session()->forget('dev_verification_code');
 
+        if (in_array($user->role, ['admin', 'super_admin'], true)) {
+            $request->session()->forget('url.intended');
+            return redirect()->route('admin.dashboard')->with('success', 'Email verified successfully.');
+        }
+
         return redirect()->route('placement-test.index')
             ->with('success', 'Email verified successfully.');
     }
@@ -56,7 +61,7 @@ class EmailVerificationCodeController extends Controller
     {
         $user = $request->user();
         if ($user->hasVerifiedEmail()) {
-            return redirect()->route('dashboard');
+            return redirect()->route(in_array($request->user()->role, ['admin', 'super_admin'], true) ? 'admin.dashboard' : 'dashboard');
         }
         $code = (string) random_int(100000, 999999);
 

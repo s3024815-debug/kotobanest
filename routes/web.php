@@ -43,11 +43,15 @@ Route::post('/placement-test', [PlacementTestController::class, 'submit'])->name
 Route::get('/placement-test/result', [PlacementTestController::class, 'result'])->name('placement-test.result');
 Route::get('/placement-test/skip', [PlacementTestController::class, 'skip'])->name('placement-test.skip');
 
+Route::get('/japan-life', [\App\Http\Controllers\JapanArticleController::class,'index'])->name('japan-life.index');
+Route::get('/japan-life/{article}', [\App\Http\Controllers\JapanArticleController::class,'show'])->name('japan-life.show');
+
 Route::get('/dictionary', [DictionaryController::class, 'index'])->name('dictionary.index');
 Route::get('/dictionary/search', [DictionaryController::class, 'search'])->name('dictionary.search');
 Route::get('/dictionary/word', [DictionaryController::class, 'wordDetail'])->name('dictionary.word');
 
 Route::middleware(['auth','verified'])->group(function () {
+    Route::get('/materials/{material}/download', [\App\Http\Controllers\CourseMaterialController::class,'download'])->name('materials.download');
     Route::get('/teachers', [TeacherController::class, 'index'])->name('teachers.index');
     Route::get('/teachers/{teacher}', [TeacherController::class, 'show'])->name('teachers.show');
     Route::get('/dashboard', [LearningDashboardController::class, 'index'])->name('dashboard');
@@ -115,7 +119,16 @@ Route::middleware(['auth','verified'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth','verified', EnsureUserIsAdmin::class])->group(function () {
+    Route::post('/materials/course/{course}', [\App\Http\Controllers\CourseMaterialController::class,'storeCourse'])->name('materials.course.store');
+    Route::post('/materials/lesson/{lesson}', [\App\Http\Controllers\CourseMaterialController::class,'storeLesson'])->name('materials.lesson.store');
+    Route::delete('/materials/{material}', [\App\Http\Controllers\CourseMaterialController::class,'destroy'])->name('materials.destroy');
+    Route::get('/japan-life', [\App\Http\Controllers\JapanArticleController::class,'adminIndex'])->name('japan-life.index');
+    Route::get('/japan-life/create', [\App\Http\Controllers\JapanArticleController::class,'create'])->name('japan-life.create');
+    Route::post('/japan-life', [\App\Http\Controllers\JapanArticleController::class,'store'])->name('japan-life.store');
+    Route::get('/japan-life/{article}/edit', [\App\Http\Controllers\JapanArticleController::class,'edit'])->name('japan-life.edit');
+    Route::put('/japan-life/{article}', [\App\Http\Controllers\JapanArticleController::class,'update'])->name('japan-life.update');
+    Route::delete('/japan-life/{article}', [\App\Http\Controllers\JapanArticleController::class,'destroy'])->name('japan-life.destroy');
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/lessons', [AdminLessonController::class, 'index'])->name('lessons');
     Route::post('/lessons', [AdminLessonController::class, 'store'])->name('lessons.store');

@@ -11,6 +11,9 @@ $isComplete=$completedIds->contains($lesson->id);
 
 <div class="grid gap-6 xl:grid-cols-[1fr_310px]">
 <div class="space-y-6">
+@include('materials.links',['materials'=>$materials])
+@php $audioLink=\App\Support\LessonHtml::safeUrl($lesson->audio_url); $videoLink=\App\Support\LessonHtml::safeUrl($lesson->video_url); @endphp
+@if($audioLink || $videoLink)<section class="rounded-2xl border border-slate-200 bg-white p-5"><h3 class="font-black">Lesson media links</h3><div class="mt-3 flex flex-wrap gap-3">@if($audioLink)<a class="rounded-xl bg-indigo-50 p-3 font-bold text-indigo-700" href="{{ $audioLink }}" target="_blank" rel="noopener noreferrer">Open audio ↗</a>@endif @if($videoLink)<a class="rounded-xl bg-indigo-50 p-3 font-bold text-indigo-700" href="{{ $videoLink }}" target="_blank" rel="noopener noreferrer">Watch video ↗</a>@endif</div></section>@endif
 <article class="mx-auto min-h-[900px] max-w-[850px] rounded-[12px] border border-slate-200 bg-[#fffefa] p-7 shadow-[0_18px_60px_rgba(15,23,42,.12)] sm:p-12">
     <div class="border-b border-slate-200 pb-6"><div class="flex items-center justify-between gap-4"><span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-black text-indigo-700">{{ $lesson->level }} · {{ $lesson->category }}</span><span class="text-xs font-bold text-slate-400">KotobaNest Structured Lesson</span></div><h2 class="mt-5 text-4xl font-black tracking-tight text-slate-950">{{ $lesson->title }}</h2></div>
 

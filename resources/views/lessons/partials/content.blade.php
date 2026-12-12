@@ -1,3 +1,7 @@
+@if($lesson->rich_content !== null)
+    @include('lessons.partials.rich-styles')
+    <div class="kb-rich-content">{!! \App\Support\LessonHtml::clean($lesson->rich_content) !!}</div>
+@else
 @php
     $isBulletList = str_starts_with(trim($lesson->content), '・');
     $bullets = $isBulletList ? array_filter(array_map('trim', explode("\n\n", $lesson->content))) : [];
@@ -112,4 +116,6 @@
             @endif
         @endforeach
     </div>
+@endif
+
 @endif

@@ -7,7 +7,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased">
-<div x-data="{ sidebarOpen: false }" class="flex min-h-screen">
+<div x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false" class="flex min-h-screen">
 
     <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"></div>
 
@@ -22,10 +22,13 @@
                         <span class="block text-xs font-medium text-slate-400">Your Home for Japanese</span>
                     </span>
                 </a>
-                <button @click="sidebarOpen = false" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 lg:hidden">✕</button>
+                <button type="button" aria-label="Close navigation menu" @click="sidebarOpen = false" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 lg:hidden">✕</button>
             </div>
 
-            <nav class="space-y-1">
+            <nav class="space-y-1" aria-label="Learning navigation">
+                @if(auth()->user()->status === 'active' && auth()->user()->hasVerifiedEmail() && in_array(auth()->user()->role, ['admin','super_admin'], true))
+                    <a href="{{ route('admin.dashboard') }}" class="mb-4 flex items-center justify-between rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white"><span>Admin Panel</span><span aria-hidden="true">↗</span></a>
+                @endif
                 <x-admin-nav-link :active="request()->routeIs('dashboard')" :href="route('dashboard')" icon="🏠">Dashboard</x-admin-nav-link>
                 <x-admin-nav-link :active="request()->routeIs('courses.*')" :href="route('courses.index')" icon="🗂️">My Courses</x-admin-nav-link>
                 <x-admin-nav-link :active="request()->routeIs('lessons.*')" :href="route('lessons.index')" icon="📖">Lessons</x-admin-nav-link>
@@ -45,6 +48,7 @@
 
                 <div class="my-3 border-t border-slate-100"></div>
 
+                <x-admin-nav-link :active="request()->routeIs('japan-life.*')" :href="route('japan-life.index')" icon="🎥">Japan Life</x-admin-nav-link>
                 <x-admin-nav-link :active="request()->routeIs('account.*')" :href="route('account.show')" icon="⚙️">Settings</x-admin-nav-link>
             </nav>
         </div>
@@ -66,7 +70,7 @@
     <div class="flex min-w-0 flex-1 flex-col">
         <header class="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
             <div class="flex items-center gap-3">
-                <button @click="sidebarOpen = true" class="rounded-lg border border-slate-200 p-2 text-slate-500 lg:hidden">☰</button>
+                <button type="button" aria-label="Open navigation menu" :aria-expanded="sidebarOpen.toString()" @click="sidebarOpen = true" class="rounded-lg border border-slate-200 p-2 text-slate-500 lg:hidden">☰</button>
                 <h1 class="text-lg font-black sm:text-xl">@yield('heading', 'Dashboard')</h1>
             </div>
             <div class="flex items-center gap-3">
@@ -76,13 +80,13 @@
                     </span>
                     <span class="hidden text-sm leading-tight sm:block">
                         <span class="block font-bold">{{ auth()->user()->name }}</span>
-                        <span class="block text-xs text-indigo-600">{{ auth()->user()->current_jlpt }} Learner</span>
+                        <span class="block text-xs text-indigo-600">{{ match(auth()->user()->role) { 'super_admin' => 'Super Admin', 'admin' => 'Admin', 'teacher' => 'Teacher', default => auth()->user()->current_jlpt.' Learner' } }}</span>
                     </span>
                 </div>
             </div>
         </header>
 
-        <main class="flex-1 p-4 sm:p-6">
+        <main class="flex-1 p-4 sm:p-6 lg:p-8">
             @if (session('success'))
                 <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-700">{{ session('success') }}</div>
             @endif

@@ -40,12 +40,13 @@ class LearningAccess
     {
         $lesson->loadMissing('module.section.course');
         $course = $lesson->module?->section?->course;
-        if (! $course) return false;
+        if (! $course || ! $course->is_published || $lesson->status !== 'published') return false;
         if (! CourseEnrollment::where('user_id',$user->id)->where('course_id',$course->id)->exists()) return false;
 
         $lessons = self::orderedLessons($course);
         $index = $lessons->search(fn($l)=>$l->id === $lesson->id);
-        if ($index === false || $index === 0) return true;
+        if ($index === false) return false;
+        if ($index === 0) return true;
 
         $previous = $lessons[$index - 1];
         return LessonCompletion::where('user_id',$user->id)->where('lesson_id',$previous->id)->exists();
