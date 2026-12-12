@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
+set -e
 cd /var/www/html
 
-# Important: do not run the full curriculum seed on every deploy.
-# The full seeders use updateOrCreate for curriculum slots and can overwrite
-# lesson content edited from the admin panel. Only run them on an empty DB.
-COURSE_COUNT=$(php artisan tinker --execute="echo \\App\\Models\\Course::count();" 2>/dev/null | tail -1)
+# Seed only an empty curriculum; do not overwrite admin edits on startup.
+MARKER=/tmp/kotobanest-initial-seed
+rm -f "$MARKER"
+COURSE_COUNT=$(php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo \App\Models\Course::count();')
+case "$COURSE_COUNT" in
+    ''|*[!0-9]*) echo "Could not determine course count; refusing to seed." >&2; exit 1 ;;
+esac
 
-if [ "${COURSE_COUNT:-0}" -eq "0" ] 2>/dev/null; then
-    echo "Empty database detected. Running initial KotobaNest seed..."
+if [ "$COURSE_COUNT" -eq 0 ]; then
+    echo "Empty curriculum detected. Running initial KotobaNest seed..."
     php artisan db:seed --force
+    touch "$MARKER"
 else
-    echo "Existing curriculum detected ($COURSE_COUNT courses). Preserving admin-edited lessons."
-    echo "Applying only the structured learning upgrade (assignments, lesson enrichment, final exam questions)..."
-    php artisan db:seed --class=StructuredLearningUpgradeSeeder --force
+    echo "Existing curriculum detected ($COURSE_COUNT courses). Preserving admin edits."
 fi
